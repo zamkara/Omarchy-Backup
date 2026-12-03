@@ -171,15 +171,22 @@ Item {
   Rectangle {
    visible: !root.previewOpen && !root.pickerOpen && !root.menuConsent
    width: Math.min(820, parent.width - 60)
-   height: content.implicitHeight + 44
+   height: Math.min(content.implicitHeight + 44, parent.height - 60)
    anchors.centerIn: parent
    color: Color.menu.background; border.color: Color.menu.border; radius: Style.cornerRadius
    MouseArea { anchors.fill: parent }
-   ColumnLayout {
-    id: content
-    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 22 }
-    spacing: 12
-    Keys.onEscapePressed: root.close()
+   Flickable {
+    id: contentFlickable
+    anchors { fill: parent; margins: 22 }
+    clip: true
+    contentWidth: width
+    contentHeight: content.implicitHeight
+    boundsBehavior: Flickable.StopAtBounds
+    ColumnLayout {
+     id: content
+     width: contentFlickable.width
+     spacing: 12
+     Keys.onEscapePressed: root.close()
     RowLayout {
      Layout.fillWidth: true
      Text { text: "Backup & Restore"; color: Color.menu.text; font.family: Style.font.menuFamily; font.pixelSize: Style.font.display; Layout.fillWidth: true }
@@ -287,18 +294,26 @@ Item {
      }
     }
    }
+   }
   }
   Rectangle {
    visible: root.previewOpen
    width: Math.min(820, parent.width - 60)
-   height: previewContent.implicitHeight + 44
+   height: Math.min(previewContent.implicitHeight + 44, parent.height - 60)
    anchors.centerIn: parent
    color: Color.menu.background; border.color: Color.menu.border; radius: Style.cornerRadius
    MouseArea { anchors.fill: parent }
-   ColumnLayout {
-    id: previewContent
-    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 22 }
-    spacing: 12
+   Flickable {
+    id: previewFlickable
+    anchors { fill: parent; margins: 22 }
+    clip: true
+    contentWidth: width
+    contentHeight: previewContent.implicitHeight
+    boundsBehavior: Flickable.StopAtBounds
+    ColumnLayout {
+     id: previewContent
+     width: previewFlickable.width
+     spacing: 12
     Text { text: root.phase === "restored" ? "Restore Complete" : (root.restoring ? "Restoring Backup" : "Restore Preview"); color: Color.menu.text; font.family: Style.font.menuFamily; font.pixelSize: Style.font.display }
     Text { text: root.phase === "restored" ? "Restore finished. Review the log before refreshing." : "✓ Checksums verified"; color: Color.menu.text; font.family: Style.font.menuFamily; font.pixelSize: Style.font.heading }
     Text { text: root.selectedBackup; color: Color.menu.text; font.family: Style.font.menuFamily; font.pixelSize: Style.font.heading; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
@@ -356,6 +371,7 @@ Item {
      SoundUi.Button { Layout.fillWidth: true; Layout.preferredWidth: 1; bordered: true; soundBus: root.soundBus; fontFamily: Style.font.menuFamily; fontSize: Style.font.heading + 1; iconText: "󰁯"; text: root.phase === "restored" ? (root.refreshRequested ? "Refreshing…" : "Refresh System") : (root.restoring ? (root.cancelRequested ? "Cancelling…" : "Cancel Restore · " + Math.round(root.progress*100) + "%") : "Confirm Restore"); gradient: root.restoring ? destructiveProgress : null; enabled: !root.refreshRequested && (root.restoring ? !root.cancelRequested : (root.phase === "restored" || (!root.busy && root.restoreHasSelection && root.phase === "restore-ready"))); focusable: true; onClicked: { if (root.restoring) root.cancelBackup(); else if (root.phase === "restored") root.refreshSystem(); else { root.restoreConfirmed = true; root.restoreBackup() } } }
      SoundUi.Button { Layout.fillWidth: true; Layout.preferredWidth: 1; bordered: true; soundBus: root.soundBus; fontFamily: Style.font.menuFamily; fontSize: Style.font.heading + 1; iconText: "󰅖"; text: root.phase === "restore-ready" ? "Cancel" : "Close"; focusable: true; enabled: !root.busy; onClicked: root.previewOpen = false }
     }
+   }
    }
   }
 
